@@ -969,14 +969,13 @@ body.desk-result #view-analyze > .page-intro { display: none; }
 .stage.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 420px); column-gap: 40px; align-items: start; }
 .stage.desk > .calc, .stage.desk #resultCol, .stage.desk #verdictWrap { display: contents; }
 .stage.desk #inputs { grid-column: 1 / -1; grid-row: 1; margin: 0 0 24px; }
-.stage.desk #verdictWrap > *, .stage.desk > #results, .stage.desk > #roleSnapshot, .stage.desk > #feedback { grid-column: 1; margin-top: 0; margin-bottom: 20px; min-width: 0; }
+.stage.desk #verdictWrap > *, .stage.desk > #results, .stage.desk > #feedback { grid-column: 1; margin-top: 0; margin-bottom: 20px; min-width: 0; }
 /* The score box stays in view while it fits in the window. When it is taller (its evidence is open on a short
    window) it simply scrolls with the page: no scroll bar of its own. */
-.stage.desk #verdict { grid-column: 2; grid-row: 2 / span 40; margin: 0; }
-.stage.desk #verdict.fits { position: sticky; top: 16px; }
+.stage.desk #sidePane { grid-column: 2; grid-row: 2 / span 40; display: flex; flex-direction: column; gap: 16px; margin: 0; }
+.stage.desk #sidePane > * { margin: 0; }
+.stage.desk #sidePane.fits { position: sticky; top: 16px; }
 .stage.desk > #results { margin-top: 12px; margin-bottom: 32px; }
-.stage.desk > #roleSnapshot { max-width: 640px; }
-.stage.desk > #feedback { max-width: 640px; }
 /* The main pane is wide enough for the card to lay its parts out across, and for the resume to read like a page. */
 .stage.desk .tailor-lead { padding: 28px; }
 .stage.desk .tailor-lead .title-md { font-size: 28px; line-height: 33px; letter-spacing: -0.025em; }
@@ -984,7 +983,7 @@ body.desk-result #view-analyze > .page-intro { display: none; }
 .stage.desk .gap-card { padding: 28px; }
 .stage.desk #gapFields { max-width: 720px; }
 .stage.desk #results .panel[role="tabpanel"] > .section { max-width: 860px; }
-@media print { body.desk-result .app { max-width: none; } .stage.desk { display: block; } .stage.desk #verdict { position: static; } }
+@media print { body.desk-result .app { max-width: none; } .stage.desk { display: block; } .stage.desk #sidePane { position: static; } }
 
 /* v52: saved answers belong to a named person */
 .who { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--page); font: 500 15px/21px var(--font); }
@@ -1044,3 +1043,10 @@ body.desk-result #view-analyze > .page-intro { display: none; }
     .tailor-lead #tailorLeadActions .btn:not(.primary) .icon { display: none; }
 }
 .tailor-lead #tailorLeadActions .btn.text, .tailor-lead #tailorLeadActions .btn.text:hover { background: none; }
+
+/* v56: one row of next steps, and the What changed tab without repeated headings */
+.quick { margin-top: 16px; }
+.quick + #actionBar { margin-top: 10px; }
+.stage.desk .quick + #actionBar { margin-top: -8px; }
+#tailorBlock .title-md + .body-md { display: none; }
+#tailorChangeBox > .body-sm.muted { margin-top: -4px; }

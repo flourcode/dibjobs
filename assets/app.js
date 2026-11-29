@@ -631,11 +631,13 @@
         const desk = WIDE.matches && calc.classList.contains('is-ready') && !calc.classList.contains('editing') && currentView() === 'analyze';
         document.body.classList.toggle('desk-result', desk);
         stage.classList.toggle('desk', desk);
-        // The role facts and the feedback question follow the detail tabs in the wide layout, so they are moved,
-        // not just restyled: reading order and tab order stay the same as what is seen.
-        const snap = $('roleSnapshot'), fb = $('feedback');
-        if (desk && snap.parentElement !== stage) { stage.appendChild(snap); stage.appendChild(fb); }
-        else if (!desk && snap.parentElement === stage) { $('verdictWrap').appendChild(snap); $('verdictWrap').appendChild(fb); }
+        // In the wide layout the score box and the role facts sit together in the pane beside the resume, and the
+        // feedback question follows the detail tabs. They are moved, not just restyled, so reading order and tab
+        // order match what is seen.
+        const side = $('sidePane'), wrap = $('verdictWrap'), v = $('verdict'), snap = $('roleSnapshot'), fb = $('feedback');
+        side.hidden = !desk;
+        if (desk && v.parentElement !== side) { side.appendChild(v); side.appendChild(snap); stage.appendChild(fb); }
+        else if (!desk && v.parentElement === side) { wrap.insertBefore(v, $('tailorTeaser')); wrap.appendChild(snap); wrap.appendChild(fb); }
         // The folded form is drawn above everything in the wide layout, so it comes first in the markup there too.
         const inputs = $('inputs'), col = $('resultCol');
         if (desk && calc.firstElementChild !== inputs) calc.insertBefore(inputs, col);
@@ -643,7 +645,7 @@
         fitSide();
     }
     // Sticky only while the whole score box fits in the window; otherwise it travels with the page.
-    function fitSide() { const v = $('verdict'); v.classList.toggle('fits', document.body.classList.contains('desk-result') && v.offsetHeight <= window.innerHeight - 32); }
+    function fitSide() { const side = $('sidePane'); side.classList.toggle('fits', document.body.classList.contains('desk-result') && side.offsetHeight <= window.innerHeight - 32); }
 
     function setResultState(mode) {
         $('resultEmpty').hidden = mode !== 'empty';
@@ -1864,6 +1866,10 @@
         $('primaryActionText').textContent = cta[1];
         $('primaryActionBtn').querySelector('use').setAttribute('href', '#i-' + cta[0]);
         $('primaryActionBtn').disabled = tailorLeads && !!state.tailoring;
+        $('primaryActionBtn').hidden = tailorLeads && built;       // the resume card already carries Download and What changed
+        // Once the whole resume is rewritten, the single-summary and three-bullet previews only repeat it.
+        $('tailoredSummarySection').hidden = built;
+        $('bulletRewritesSection').hidden = built || !(a && Array.isArray(a.bullet_rewrites) && a.bullet_rewrites.some(b => b && b.original && b.improved));
         $('tailorActionBtn').hidden = !a || tailorLeads;
         $('tailorActionText').textContent = built ? 'See what changed' : 'Tailor my resume to this job';
         $('emailActionBtn').hidden = !a || act !== 'apply';
@@ -1935,7 +1941,7 @@
         }
         // "What changed": every reworded line beside its source, kept apart from the resume so the preview stays clean.
         $('tailorChangeBox').hidden = !built || !(all.length || added.length);
-        $('tailorChangeTitle').textContent = `What changed (${[all.length ? `${all.length} ${all.length === 1 ? 'line' : 'lines'} reworded` : '', added.length ? `${added.length} added from your answers` : ''].filter(Boolean).join(', ')})`;
+        $('tailorChangeTitle').textContent = [all.length ? `${all.length} ${all.length === 1 ? 'line' : 'lines'} reworded` : '', added.length ? `${added.length} added from your answers` : ''].filter(Boolean).join(', ');
         $('tailorChangeNote').textContent = (all.length ? 'Each reworded line, next to the line in your resume it came from. Lines that were only moved are not listed.' : '') + (added.length ? ' Lines added from your answers are listed last.' : '');
         $('tailorChangeList').innerHTML = all.map(pairHtml).join('') + added.map(x => `<div class="rewrite"><div class="after from-answer"><span class="tag">From your answer</span><span>${escapeHtml(x)}</span></div></div>`).join('');
         const line = $('tailorScoreLine');
@@ -2952,7 +2958,7 @@
         $('gapForm').addEventListener('submit', submitGapAnswers);
         WIDE.addEventListener('change', syncLayout);
         window.addEventListener('resize', fitSide);
-        if (window.ResizeObserver) new ResizeObserver(fitSide).observe($('verdict'));
+        if (window.ResizeObserver) new ResizeObserver(fitSide).observe($('sidePane'));
         ROOMY.addEventListener('change', foldEvidence); foldEvidence();
         syncLayout();
         $('gapWho').addEventListener('click', (e) => { const b = e.target.closest('[data-person]'); if (b) choosePerson(b.dataset.person); });

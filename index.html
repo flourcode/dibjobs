@@ -32,7 +32,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/app.css?v=55">
+    <link rel="stylesheet" href="assets/app.css?v=56">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N10ZLNFZHE"></script>
     <script>
@@ -442,6 +442,7 @@
         </div>
 
         <!-- DETAIL -->
+        <aside class="side-pane" id="sidePane" aria-label="Fit score and role facts" hidden></aside>
         <div id="results" class="stack" hidden>
             <div class="print-only print-header"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M93.764,38.143l-42-30.515c-1.053-0.764-2.475-0.764-3.527,0l-42,30.515c-1.051,0.764-1.491,2.118-1.09,3.354l16.043,49.374c0.402,1.236,1.554,2.073,2.854,2.073h51.914c1.3,0,2.451-0.837,2.854-2.073l16.043-49.374C95.255,40.261,94.814,38.907,93.764,38.143z M73.777,86.944H26.223L11.526,41.716L50,13.764l38.474,27.953L73.777,86.944z"/><path d="M48.236,32.35L29.748,45.782c-1.051,0.764-1.491,2.118-1.09,3.354l7.062,21.735c0.402,1.236,1.554,2.073,2.854,2.073h22.854c1.3,0,2.451-0.837,2.854-2.073l7.062-21.735c0.401-1.236-0.039-2.59-1.09-3.354L51.764,32.35C50.711,31.586,49.289,31.586,48.236,32.35z M64.962,49.355l-5.715,17.589H40.753l-5.715-17.589L50,38.485L64.962,49.355z"/></svg><div><div class="ph-title">DIB Jobs &middot; Job fit report</div><div class="body-sm" id="printHeader"></div></div><div class="ph-meta" id="printMeta"></div></div>
             <div>
@@ -552,7 +553,7 @@
                         </div>
                     </div>
 
-                    <div class="section">
+                    <div class="section" id="tailoredSummarySection">
                         <h3 class="section-title">Tailored summary</h3>
                         <div class="paper prose" id="resumeOutput"></div>
                         <div class="row" style="margin-top:8px"><button class="btn text" data-copy="#resumeOutput"><svg class="icon"><use href="#i-copy"/></svg>Copy summary</button></div>
@@ -866,7 +867,7 @@
     <button class="icon-btn" data-action="dismiss-snackbar" aria-label="Dismiss"><svg class="icon"><use href="#i-close"/></svg></button>
 </div>
 
-<script src="assets/files.js?v=55"></script>
-<script src="assets/app.js?v=55"></script>
+<script src="assets/files.js?v=56"></script>
+<script src="assets/app.js?v=56"></script>
 </body>
 </html>
