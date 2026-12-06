@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Manage listings | DIB Jobs</title>
+        <meta name="description" content="Add and manage the openings on DIB Jobs.">
+        <meta name="theme-color" content="#ffffff">
+        <meta name="color-scheme" content="light">
+        <link rel="canonical" href="https://dibjobs.com/add/">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="DIB Jobs">
+        <meta property="og:title" content="Manage listings | DIB Jobs">
+        <meta property="og:description" content="Add and manage the openings on DIB Jobs.">
+        <meta property="og:url" content="https://dibjobs.com/add/">
+        <meta property="og:image" content="https://dibjobs.com/og-jobs-2x.png">
+        <meta property="og:image:width" content="2400">
+        <meta property="og:image:height" content="1260">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Manage listings | DIB Jobs">
+        <meta name="twitter:description" content="Add and manage the openings on DIB Jobs.">
+        <meta name="twitter:image" content="https://dibjobs.com/og-jobs-2x.png">
+        <link rel="icon" href="../favicon.ico" sizes="48x48">
+        <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+        <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+        <link rel="manifest" href="../site.webmanifest">
+        <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="../assets/app.css?v=58">
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-N10ZLNFZHE"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-N10ZLNFZHE');
+        </script>
+    <meta name="robots" content="noindex, nofollow">
+    </head>
+    <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="i-chevron" viewBox="0 -960 960 960"><path d="M469-358q-5-2-10-7L261-563q-9-9-8.5-21.5T262-606q9-9 21.5-9t21.5 9l175 176 176-176q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L501-365q-5 5-10 7t-11 2q-6 0-11-2Z"/></symbol>
+    </svg>
+    <div class="app">
+    <header class="site-header">
+        <a class="brand" href="../">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><path fill="#2b8fd9" d="M50 5.5 95.2 38.3 77.9 91.5H22.1L4.8 38.3z"/><path fill="#fff" d="M50 31 71.4 46.5 63.2 71.7H36.8L28.6 46.5z"/></svg>
+            <span class="brand-title">DIB Jobs</span>
+        </a>
+        <nav class="nav" id="mainTabs" aria-label="Sections">
+            <a class="nav-item" href="../">Jobs</a>
+            <a class="nav-item" href="../#tailor">Tailor a resume</a>
+            <a class="nav-item" href="../#tracker">Tracker</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMore">Menu<svg class="icon"><use href="#i-chevron"/></svg></button>
+        <div class="nav-more" id="navMore">
+            <a class="nav-item" href="../employers/">For employers</a>
+            <a class="nav-item promote" href="../employers/#promote">Promote a job &middot; $300</a>
+            <a class="nav-item menu-only" href="../about/">About</a>
+            <a class="nav-item menu-only" href="../privacy/">Privacy</a>
+            <a class="nav-item menu-only" href="../terms/">Terms</a>
+        </div>
+    </header>
+    <main>
+        <article class="view owner-page" id="ownerPage">
+            <div class="page-intro">
+                <p class="eyebrow">Site owner</p>
+                <h1 class="h1">Manage listings</h1>
+                <p class="lede">Paste the link to an opening on the employer's own site. Check the draft, add it, and download the update when you are done.</p>
+            </div>
+            <p class="board-note" id="ownDraftNote" hidden></p>
+
+            <section class="owner-card" aria-labelledby="ownAddTitle">
+                <h2 class="h3" id="ownAddTitle">1. Add an opening</h2>
+                <form class="owner-quick" id="ownQuick" novalidate>
+                    <label class="field"><span class="field-label">Link to the opening on the employer's site</span><input type="url" id="ownLink" maxlength="500" placeholder="https://" autocomplete="off"></label>
+                    <details class="owner-paste"><summary>The link will not read? Paste the posting's text</summary>
+                        <label class="field"><span class="field-label">Posting text</span><textarea id="ownText" rows="6"></textarea><span class="body-sm muted">Used once to draft the fields. It is not saved or published: the posting's wording stays on the employer's site.</span></label></details>
+                    <p class="field-error" id="ownQuickError" role="alert" hidden></p>
+                    <div class="row"><button class="btn primary" type="submit" id="ownDraftBtn">Draft from this link</button><button class="btn text" type="button" id="ownBlankBtn">Fill it in by hand</button></div>
+                </form>
+                <p class="body-sm muted">Faster: drag <a class="chip sm" id="ownBookmarklet" href="#">Add to DIB Jobs</a> to your bookmarks bar. On an employer's job page, click it and the draft starts here.</p>
+            </section>
+
+            <section class="owner-card" id="ownEditor" aria-labelledby="ownEditTitle" hidden>
+                <h2 class="h3" id="ownEditTitle">2. Check the listing</h2>
+                <p class="board-note" id="ownEditNote" hidden></p>
+                <form class="owner-form" id="ownForm" novalidate>
+                    <label class="field wide"><span class="field-label">Job title</span><input type="text" id="fTitle" maxlength="120"></label>
+                    <label class="field"><span class="field-label">Company</span><input type="text" id="fCompany" maxlength="80"></label>
+                    <label class="field"><span class="field-label">Role type</span><select id="fRole"></select></label>
+                    <label class="field"><span class="field-label">Sells to (agency or market)</span><input type="text" id="fMarket" maxlength="80"></label>
+                    <label class="field"><span class="field-label">Location</span><input type="text" id="fLocation" maxlength="80"></label>
+                    <label class="field"><span class="field-label">Remote</span><select id="fRemote"><option value="">Not stated</option><option>Remote</option><option>Hybrid</option><option>On site</option></select></label>
+                    <label class="field"><span class="field-label">Clearance</span><input type="text" id="fClearance" maxlength="60"></label>
+                    <label class="field"><span class="field-label">Pay, only as the employer published it</span><input type="text" id="fPay" maxlength="60" placeholder="e.g. $240K to $290K OTE"></label>
+                    <label class="field wide"><span class="field-label">What you'd actually do, one point per line, in your own words</span><textarea id="fSummary" rows="4"></textarea></label>
+                    <label class="field wide"><span class="field-label">Your read <span class="optional">optional</span></span><textarea id="fTake" rows="2" maxlength="400" placeholder="e.g. A true direct-quota seat, despite the title."></textarea></label>
+                    <label class="field wide"><span class="field-label">Application link on the employer's site</span><input type="url" id="fUrl" maxlength="500" placeholder="https://"></label>
+                    <label class="field"><span class="field-label">Listed on</span><input type="date" id="fPosted"></label>
+                    <label class="field"><span class="field-label">Open on DIB Jobs until</span><input type="date" id="fExpires"></label>
+                    <label class="field"><span class="field-label">Sponsored until <span class="optional">paid listings only</span></span><input type="date" id="fSponsored"></label>
+                    <label class="field"><span class="field-label">Page address</span><input type="text" id="fId" maxlength="80" spellcheck="false"><span class="body-sm muted" id="fIdHint"></span></label>
+                    <p class="field-error wide" id="ownFormError" role="alert" hidden></p>
+                    <div class="row wide"><button class="btn primary" type="submit" id="ownSaveBtn">Add this listing</button><button class="btn" type="button" id="ownSponsorBtn">Sponsor for 30 days</button><button class="btn text" type="button" id="ownCancelBtn">Cancel</button></div>
+                </form>
+            </section>
+
+            <section class="owner-card" aria-labelledby="ownListTitle">
+                <div class="row between"><h2 class="h3" id="ownListTitle">Your listings</h2><button class="btn text" type="button" id="ownDropExamples" hidden>Remove the example listings</button></div>
+                <p class="body-md muted" id="ownListNote"></p>
+                <ol class="owner-list" id="ownList"></ol>
+            </section>
+
+            <section class="owner-card" aria-labelledby="ownPubTitle">
+                <h2 class="h3" id="ownPubTitle">3. Publish</h2>
+                <p class="body-md" id="ownPubNote"></p>
+                <div class="row"><button class="btn primary" type="button" id="ownZipBtn">Download the update (.zip)</button><button class="btn" type="button" id="ownJsonBtn">Download jobs.json only</button><button class="btn text" type="button" id="ownResetBtn">Discard my changes</button></div>
+                <p class="body-sm muted">Unzip into the site folder, let it replace the files it holds, and upload the folder. The zip carries jobs.json, a page for every listing, the employer page and the sitemap. Nothing leaves this browser until you upload it.</p>
+                <details class="owner-paste"><summary>Settings</summary>
+                    <div class="owner-form" style="margin-top:12px">
+                        <label class="field"><span class="field-label">Email the employer form sends to</span><input type="email" id="sEmail" maxlength="120"></label>
+                        <label class="field"><span class="field-label">Stripe payment link <span class="optional">optional</span></span><input type="url" id="sPay" maxlength="300" placeholder="https://buy.stripe.com/..."></label>
+                    </div></details>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <nav class="foot-links" aria-label="About this site">
+            <a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../employers/">For employers</a>
+        </nav>
+        <p>Free for job seekers. Sponsored listings are paid for by the employer and labelled.<br>Not affiliated with the U.S. government or Amazon.</p>
+    </footer>
+    </div>
+    <script>
+    (function(){var n=document.getElementById('navMore'),t=document.getElementById('navToggle');if(!n||!t)return;function s(o){n.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');}t.addEventListener('click',function(e){e.stopPropagation();s(!n.classList.contains('open'));});document.addEventListener('click',function(e){if(!n.contains(e.target))s(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')s(false);});})();
+    </script>
+<script type="module" src="../assets/add.js?v=58"></script>
+    </body>
+    </html>
+    

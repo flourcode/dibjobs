@@ -6,18 +6,23 @@ Static site (plain HTML, CSS and JavaScript) plus one AWS Lambda that calls Goog
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `assets/` | The main app: Tailor a resume, Find Jobs, Tracker |
+| `index.html`, `assets/` | The main app: Jobs (the board, home), Tailor a resume, Tracker |
+| `jobs.json` | The listings. Managed from the `/add/` page |
+| `add/`, `assets/add.js` | Your page for adding and managing listings. Unlisted and kept out of search engines |
+| `assets/job-pages.js` | The templates for job pages, the employer page and the sitemap. Used by both `/add/` and the command-line generator |
+| `tools/build-jobs.mjs` | Optional command-line generator. Writes the same files `/add/` puts in its zip |
+| `jobs/`, `employers/`, `add/index.html`, `sitemap.xml` | Generated. Do not edit by hand |
 | `screen/` | Recruiter page. Uses the same Lambda (`recruiter_screen` request) |
 | `onepage/` | One-page resume tool (standalone) |
 | `vendor/` | pdf.js and mammoth, used to read resume files in the browser |
 | `favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest` | Icons |
-| `og-dibjobs-2x.png`, `og-recruiters-2x.png` | 2400x1260 share images: the first for the main site and its About, Privacy and Terms pages, the second for `/screen/`. Give a file a new name whenever its picture changes, because LinkedIn caches by address |
+| `og-jobs-2x.png`, `og-recruiters-2x.png` | 2400x1260 share images: the first for the main site and its About, Privacy and Terms pages, the second for `/screen/`. Give a file a new name whenever its picture changes, because LinkedIn caches by address |
 | `robots.txt`, `sitemap.xml` | Search engine files |
 | `lambda.js` | Backend source. Deploy it to Lambda as `index.mjs`. It does not need to be on the web server. |
 
 ## Deploying the site
 
-Upload everything except `lambda.js` and this README to the web root. When `assets/app.js`, `assets/app.css` or `assets/files.js` change, bump the `?v=` number on their references in all five HTML pages (currently `?v=56`).
+Upload everything except `lambda.js` and this README to the web root. When `assets/app.js`, `assets/app.css` or `assets/files.js` change, bump the `?v=` number on their references in all five HTML pages (currently `?v=58`). The generated pages take their number from `add/index.html` (when built on `/add/`) or `index.html` (when built from the command line), so change it in `add/index.html` too.
 
 ## Deploying the Lambda
 
@@ -39,3 +44,51 @@ The page asks for the rewrite (`tailor_resume`) at the same moment as the fit an
 - The About page is written in Mark's name from the QuotaBird About page; edit it freely.
 - The Privacy and Terms pages describe what this build actually does. If you change what is sent, stored or counted, update the Privacy page and its date. Have the Terms reviewed by a lawyer before relying on them.
 - Contact address used on these pages: mark@quotabird.com (search the three files to change it).
+
+
+## The job board
+
+The home page lists the openings in `jobs.json`. Each has its own page at `/jobs/<id>/`.
+
+### Add or change an opening
+
+1. On the employer's own careers page, open the opening.
+2. Open `https://dibjobs.com/add/` and paste the link (or click the "Add to DIB Jobs" bookmark from the employer's page, which does both). It reads the page and drafts the listing. If the page will not read, paste its text instead, or fill the form in by hand.
+3. Check every field against the employer's page and put the summary in your own words. Add your own read in "My read" if you have one. Save.
+4. Repeat for as many openings as you like. Your work is kept in that browser until you discard it.
+5. Press "Download the update (.zip)", unzip it, and upload its contents over the site folder. Nothing needs to be run.
+
+The same page extends, closes, removes and sponsors listings, and removes the example listings.
+
+What is kept: the facts (title, company, location, clearance, pay), your summary, and the link to the employer's page. The posting's own text is never saved or published. It is sent to the Lambda once to draft the listing and then dropped. A `description` field in `jobs.json`, if one is ever added by hand, is ignored and stripped.
+
+Only list openings from the employer's own site, and always link there. Do not copy listings from LinkedIn, Indeed, ClearanceJobs or other boards.
+
+Fields in `jobs.json`: `id` (lower-case, hyphens; it becomes the URL and is fixed once published), `title`, `company`, `role_type`, `market`, `location`, `remote` (Remote, Hybrid, On site), `clearance`, `pay`, `summary` (list), `take`, `url` (the employer's application page; required for a real opening), `posted`, `expires`, `sponsored_until`.
+
+The six entries marked `"example": true` are made-up placeholders. They are labelled as examples and disappear from the board as soon as one real opening is listed. "Remove the example listings" on `/add/` deletes them.
+
+An opening past its `expires` date drops off the board by itself and its page says it has closed. A removed opening's page stays on the server until you delete its folder; it also says the opening has closed, because it checks `jobs.json`.
+
+If you prefer the command line: edit `jobs.json`, run `node tools/build-jobs.mjs` from the site folder, and upload the folder. It prints anything it skipped and why.
+
+### Sponsor an opening
+
+On `/add/`, press "Sponsor 30 days" on the listing, download the update and upload it. The listing is pinned to the top of the board and of every filter it matches, labelled Sponsored, until that date, then returns to normal by itself.
+
+Under "Settings" on the same page: the Stripe Payment Link (when set, the employer page shows a pay button) and the address the employer form sends to.
+
+### The 30-day report
+
+The site sends these Google Analytics 4 events, each with `job_id`, `company` and `sponsored`:
+
+- `job_view`: a job page was opened
+- `apply_click`: someone clicked through to the employer's application page
+- `job_open`, `job_tailor_click`: clicks on a listing on the board
+- `job_tailor_start`: tailoring started from a listing
+
+In GA4, register `job_id` once as an event-scoped custom dimension (Admin, Custom definitions). Then Explore, free-form: rows `job_id`, columns `Event name`, values `Event count`, for the 30 days. New custom dimensions only collect from the day they are registered, so do this before the first sponsored listing goes up.
+
+### Lambda
+
+`draft_listing` (Lambda 3.12.0) powers the `/add/` page. The board and job pages need no Lambda.

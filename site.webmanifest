@@ -1,7 +1,7 @@
 {
   "name": "DIB Jobs",
   "short_name": "DIB Jobs",
-  "description": "Tailor your resume to a defense industry job.",
+  "description": "Federal sales, BD and capture jobs, with free resume tailoring.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

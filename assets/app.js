@@ -186,9 +186,10 @@
         });
     }
 
-    const VIEW_ORDER = ['analyze', 'explore', 'tracker'];
-    const VIEW_HASH = { analyze: '', explore: '#find', tracker: '#tracker' };
-    const HASH_VIEW = { '#check': 'analyze', '#analyze': 'analyze', '#tracker': 'tracker', '#explore': 'explore', '#find': 'explore' };
+    // The job board is the home view. The older hashes still work, so links in earlier posts land where they did.
+    const VIEW_ORDER = ['explore', 'analyze', 'tracker'];
+    const VIEW_HASH = { explore: '', analyze: '#tailor', tracker: '#tracker' };
+    const HASH_VIEW = { '#tailor': 'analyze', '#check': 'analyze', '#analyze': 'analyze', '#tracker': 'tracker', '#explore': 'explore', '#find': 'explore', '#jobs': 'explore' };
     const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function animateIn(el, cls) {
@@ -2875,6 +2876,30 @@
     }
 
     // Put a real posting on the Tailor a resume tab. Nothing is analyzed until the user presses "Tailor my resume".
+    // "Tailor my resume for this role" on a listing or a job page arrives as ?tailor=<id>. The posting is read from
+    // the employer's own page when the visitor asks; the site keeps no copy of its text. With no link (an example),
+    // the listing's facts are written out as a posting.
+    function postingFromListing(j) {
+        const u = String(j.url || '').trim();
+        if (isUrl(u)) return u;
+        const lines = [`${j.title} at ${j.company}`, j.role_type && `Role type: ${j.role_type}`, j.market && `Sells to: ${j.market}`, j.location && `Location: ${j.location}${j.remote ? ' (' + j.remote + ')' : ''}`,
+            j.clearance && `Clearance: ${j.clearance}`, j.pay && `Pay: ${j.pay}`, '', 'What you would do:'].concat((Array.isArray(j.summary) ? j.summary : []).map(x => '- ' + x));
+        return lines.filter(x => x !== undefined && x !== false && x !== null).join('\n');
+    }
+    function tailorFromBoard() {
+        let id = '';
+        try { id = new URLSearchParams(location.search).get('tailor') || ''; } catch (e) { /* ignore */ }
+        if (!id) return;
+        const go = () => {
+            const j = (window.DIB_JOBS || []).find(x => x.id === id);
+            try { history.replaceState(null, '', location.pathname + '#tailor'); } catch (e) { /* ignore */ }
+            if (!j) { showView('analyze'); snackbar('That opening is no longer listed. Paste its link or description to tailor your resume.', 7000); return; }
+            prepareJob(postingFromListing(j), { url: j.url });
+            track('job_tailor_start', { job_id: j.id, company: j.company });
+        };
+        if (window.DIB_JOBS) go(); else document.addEventListener('dibjobs:loaded', go, { once: true });
+    }
+
     function prepareJob(text, opts = {}) {
         resetAnalyzeUi();
         dropExampleResume();
@@ -3499,7 +3524,9 @@ Harborlight Software is a fictional company used for this example.`;
         updateTrackerBadge();
         // First visit (nothing saved yet): open on a worked example. Returning visitors get their own resume.
         setResultState('empty');
-        if (HASH_VIEW[location.hash] && HASH_VIEW[location.hash] !== 'analyze') showView(HASH_VIEW[location.hash]);
+        if (HASH_VIEW[location.hash] && HASH_VIEW[location.hash] !== 'explore') showView(HASH_VIEW[location.hash]);
+        tailorFromBoard();
+        window.addEventListener('hashchange', () => { const v = HASH_VIEW[location.hash] || (location.hash === '' ? 'explore' : ''); if (v && v !== currentView()) showView(v); });
 
         document.addEventListener('click', (e) => {
             const actionEl = e.target.closest('[data-action]');

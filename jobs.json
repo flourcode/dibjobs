@@ -1,0 +1,140 @@
+{
+  "note": "One entry per opening. Run `node tools/build-jobs.mjs` after editing, then upload the whole folder. Entries marked \"example\": true are placeholders: they are labelled as examples on the site and disappear as soon as one real opening is listed.",
+  "contact_email": "mark@quotabird.com",
+  "payment_link": "",
+  "jobs": [
+    {
+      "id": "example-federal-account-executive-dod",
+      "example": true,
+      "title": "Federal Account Executive, DoD",
+      "company": "Harborlight Software",
+      "role_type": "Account executive",
+      "market": "Department of Defense",
+      "location": "Arlington, VA",
+      "remote": "Hybrid",
+      "clearance": "Active Secret",
+      "pay": "$280K to $340K OTE",
+      "summary": [
+        "Carry an individual quota selling data-platform software to Army and Air Force program offices.",
+        "Run the full cycle from first meeting to award, mostly through SEWP and reseller-held vehicles.",
+        "Work with two solutions engineers and the capture lead on deals above $5M."
+      ],
+      "take": "A true direct-quota seat. The posting says \"territory\" but the plan is an assigned number.",
+      "url": "",
+      "posted": "2026-12-01",
+      "expires": "2027-01-15",
+      "sponsored_until": "2026-12-31",
+      "description": ""
+    },
+    {
+      "id": "example-capture-manager-civilian-health",
+      "example": true,
+      "title": "Capture Manager, Civilian Health",
+      "company": "Calder Ridge Federal",
+      "role_type": "Capture",
+      "market": "HHS, VA",
+      "location": "Washington, DC",
+      "remote": "Hybrid",
+      "clearance": "Public Trust",
+      "pay": "$165K to $195K base",
+      "summary": [
+        "Own two to three pursuits a year valued at $50M to $250M, from qualification through proposal hand-off.",
+        "Build teaming arrangements and price-to-win with the BD lead and the pricing team.",
+        "Brief the gate reviews; this role has no revenue quota."
+      ],
+      "take": "Capture ownership, not sales. Judged on win rate and pipeline quality.",
+      "url": "",
+      "posted": "2026-11-28",
+      "expires": "2027-01-10",
+      "description": ""
+    },
+    {
+      "id": "example-partner-sales-manager-public-sector",
+      "example": true,
+      "title": "Partner Sales Manager, Public Sector",
+      "company": "Tessera Cloud",
+      "role_type": "Partner sales",
+      "market": "Federal systems integrators",
+      "location": "Remote (US)",
+      "remote": "Remote",
+      "clearance": "None required",
+      "pay": "$240K to $290K OTE",
+      "summary": [
+        "Grow partner-sourced revenue with five named integrators; the number is partner bookings, not direct sales.",
+        "Run joint account plans and quarterly business reviews with each partner's federal sales leader.",
+        "Bring partners into deals the direct team already has in flight."
+      ],
+      "take": "",
+      "url": "",
+      "posted": "2026-11-30",
+      "expires": "2027-01-12",
+      "description": ""
+    },
+    {
+      "id": "example-business-development-director-intelligence",
+      "example": true,
+      "title": "Business Development Director, Intelligence Community",
+      "company": "Ironbridge Integration",
+      "role_type": "Business development",
+      "market": "Intelligence Community",
+      "location": "Chantilly, VA",
+      "remote": "On site",
+      "clearance": "TS/SCI with polygraph",
+      "pay": "",
+      "summary": [
+        "Find and qualify new work at two agencies and hand qualified pursuits to capture.",
+        "Keep a three-year pipeline current and brief it to the sector lead each month.",
+        "Most customer meetings are on site in cleared spaces."
+      ],
+      "take": "",
+      "url": "",
+      "posted": "2026-11-25",
+      "expires": "2027-01-08",
+      "description": ""
+    },
+    {
+      "id": "example-federal-sales-director-civilian",
+      "example": true,
+      "title": "Federal Sales Director, Civilian",
+      "company": "Northgate Systems",
+      "role_type": "Sales leadership",
+      "market": "Federal civilian agencies",
+      "location": "Reston, VA",
+      "remote": "Hybrid",
+      "clearance": "None required",
+      "pay": "$360K to $420K OTE",
+      "summary": [
+        "Lead six account executives covering civilian agencies; the quota is the team's.",
+        "Own the forecast and the weekly deal reviews.",
+        "Hire two more sellers in the first half of the year."
+      ],
+      "take": "",
+      "url": "",
+      "posted": "2026-11-27",
+      "expires": "2027-01-09",
+      "description": ""
+    },
+    {
+      "id": "example-federal-account-executive-navy",
+      "example": true,
+      "title": "Federal Account Executive, Navy and Marine Corps",
+      "company": "Bluewater Analytics",
+      "role_type": "Account executive",
+      "market": "Department of the Navy",
+      "location": "San Diego, CA",
+      "remote": "Remote",
+      "clearance": "Eligible for Secret",
+      "pay": "$250K to $300K OTE",
+      "summary": [
+        "Sell analytics software to NAVWAR and NAVSEA programs, direct and through two resellers.",
+        "Carry an individual quota; the posting does not state the number.",
+        "Travel to Norfolk and the National Capital Region about one week a month."
+      ],
+      "take": "",
+      "url": "",
+      "posted": "2026-12-02",
+      "expires": "2027-01-16",
+      "description": ""
+    }
+  ]
+}
