@@ -4,6 +4,86 @@
   "payment_link": "",
   "jobs": [
     {
+      "id": "principal-sales-mission-programs-dept-of-war-sales-team-amazon-web-ser",
+      "title": "Principal Sales, Mission Programs, Dept of War Sales Team",
+      "company": "Amazon Web Services, Inc.",
+      "role_type": "Partner sales",
+      "market": "Department of War",
+      "location": "Arlington, VA / Herndon, VA",
+      "remote": "",
+      "clearance": "Top Secret or above",
+      "pay": "170,000.00 - 230,000.00 USD annually base salary",
+      "summary": [
+        "Develop a growing book of business and close sales at a rapid rate within the Department of War sales team.",
+        "Drive business and technical relationships with key strategic partners, DIB partners, and emerging tech partners.",
+        "Establish deep relationships using knowledge of the customer mission and the AWS partner community."
+      ],
+      "take": "",
+      "url": "https://www.amazon.jobs/en/jobs/10459790/principal-sales-mission-programs-dept-of-war-sales-team?",
+      "posted": "2026-12-06",
+      "expires": "2027-01-05"
+    },
+    {
+      "id": "senior-account-executive-global-isv-sales-defensetech-amazon-web-servi",
+      "title": "Senior Account Executive, Global ISV Sales: DefenseTech",
+      "company": "Amazon Web Services, Inc.",
+      "role_type": "Account executive",
+      "market": "Global DefenseTechs, Aerospace & Defense, DoD, and NatSec",
+      "location": "Jessup, MD; Arlington, VA; Herndon, VA",
+      "remote": "",
+      "clearance": "Top Secret",
+      "pay": "142,800.00 - 193,200.00 USD annually base",
+      "summary": [
+        "Drive revenue and market share within a defined territory by applying value-based selling and business case development.",
+        "Manage the end-to-end sales process by engaging resources like Solutions Architects and Partners at the right stages.",
+        "Build and maintain a robust, qualified sales pipeline with disciplined forecasting and joint partner strategies."
+      ],
+      "take": "",
+      "url": "https://www.amazon.jobs/en/jobs/10600735/senior-account-executive-global-isv-sales-defensetech?cmpid=SPLICX0248M",
+      "posted": "2026-12-06",
+      "expires": "2027-01-05"
+    },
+    {
+      "id": "federal-account-director-intelligence-community-openai",
+      "title": "Federal Account Director, Intelligence Community",
+      "company": "OpenAI",
+      "role_type": "Account executive",
+      "market": "U.S. Intelligence Community",
+      "location": "Washington, DC",
+      "remote": "Hybrid",
+      "clearance": "Active Top Secret clearance with Full Scope Polygraph",
+      "pay": "$261K – $335K base pay",
+      "summary": [
+        "Manage a focused set of key U.S. Intelligence Community accounts and own an IC consumption revenue target.",
+        "Drive key opportunities throughout the full sales cycle from pipeline generation to deployment and expansion.",
+        "Develop and execute capture and co-sell strategies with federal systems integrators and specialized mission partners."
+      ],
+      "take": "",
+      "url": "https://jobs.ashbyhq.com/openai/fd5522f1-8e39-4d60-8b8a-34fae61104cb?utm_source=8Jq3QyqAGm",
+      "posted": "2026-12-06",
+      "expires": "2027-01-05"
+    },
+    {
+      "id": "account-manager-u-s-public-sector-anduril-nvidia",
+      "title": "Account Manager, U.S. Public Sector - Anduril",
+      "company": "NVIDIA",
+      "role_type": "Account executive",
+      "market": "Defense technology (Anduril)",
+      "location": "Southern California or Washington, DC/Northern Virginia",
+      "remote": "",
+      "clearance": "",
+      "pay": "187,500 USD – 344,500 USD base and variable",
+      "summary": [
+        "Manage the end-to-end customer relationship and build trusted executive partnerships across engineering, IT, manufacturing, and strategy.",
+        "Develop multi-year account strategies and coordinate partners, resellers, and systems integrators to expand technology adoption.",
+        "Identify and close transformational opportunities that advance NVIDIA hardware and software from evaluation to production."
+      ],
+      "take": "",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Remote/Federal-Account-Manager--Disruptor-Tech_JR2028409?",
+      "posted": "2026-12-06",
+      "expires": "2027-01-05"
+    },
+    {
       "id": "channel-partner-manager-public-sector-anthropic",
       "title": "Channel Partner Manager, Public Sector",
       "company": "Anthropic",
