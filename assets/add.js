@@ -23,13 +23,16 @@ async function loadLive() {
     const r = await fetch('../jobs.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('The live list could not be read.');
     const d = await r.json();
-    return { note: d.note, contact_email: one(d.contact_email, 120), payment_link: one(d.payment_link, 300), jobs: (Array.isArray(d.jobs) ? d.jobs : []).filter(j => j && typeof j === 'object').map(clean) };
+    return { note: d.note, byline: one(d.byline, 200), contact_email: one(d.contact_email, 120), payment_link: one(d.payment_link, 300), jobs: (Array.isArray(d.jobs) ? d.jobs : []).filter(j => j && typeof j === 'object').map(clean) };
 }
 // One listing, with only the fields the site uses. A stored copy of the posting's text is dropped here.
 function clean(j) {
     const out = { id: one(j.id, 80), title: one(j.title, 120), company: one(j.company, 80), role_type: one(j.role_type, 40), market: one(j.market, 80), location: one(j.location, 80), remote: one(j.remote, 12),
         clearance: one(j.clearance, 60), pay: one(j.pay, 60), summary: (Array.isArray(j.summary) ? j.summary : []).map(x => one(x, 220)).filter(Boolean).slice(0, 5), take: one(j.take, 400), url: safeUrl(j.url),
         posted: isDate(j.posted) ? j.posted : '', expires: isDate(j.expires) ? j.expires : '' };
+    const reqs = (Array.isArray(j.requirements) ? j.requirements : []).map(x => one(x, 200)).filter(Boolean).slice(0, 10);
+    if (reqs.length) out.requirements = reqs;
+    if (j.link_reads === false) out.link_reads = false;
     if (isDate(j.sponsored_until)) out.sponsored_until = j.sponsored_until;
     if (j.example === true) out.example = true;
     return out;
@@ -43,6 +46,8 @@ const status = (j) => {
     if (j.expires && j.expires < t) bits.push(['closed', 'Closed ' + niceDate(j.expires)]);
     else if (j.expires) { const left = Math.round((new Date(j.expires) - new Date(t)) / 864e5); bits.push([left <= 7 ? 'soon' : 'open', left <= 7 ? `Closes in ${left} day${left === 1 ? '' : 's'}` : 'Open until ' + niceDate(j.expires)]); }
     else bits.push(['open', 'Open, no end date']);
+    const age = isDate(j.posted) ? Math.round((new Date(t) - new Date(j.posted)) / 864e5) : 0;
+    if (!j.example && age >= 14 && !(j.expires && j.expires < t)) bits.push(['soon', `Listed ${age} days ago: check it is still open`]);
     return bits;
 };
 function draw() {
@@ -52,6 +57,14 @@ function draw() {
     $('ownListNote').textContent = !jobs.length ? 'No listings yet. Add the first one above.'
         : `${real.length} real ${real.length === 1 ? 'opening' : 'openings'}${examples ? `, ${examples} example ${examples === 1 ? 'listing' : 'listings'}` : ''}. Open each posting now and then to check it is still live.`
           + (examples && real.length ? ' The examples are hidden on the site while a real opening is listed.' : '');
+    // The mix: how many are live, how spread out they are, and what is missing. The target is a board worth browsing.
+    const live = real.filter(j => !(j.expires && j.expires < t)), TARGET = 25;
+    const week = live.filter(j => isDate(j.posted) && (new Date(t) - new Date(j.posted)) / 864e5 < 7).length;
+    const chip = (label, n, need) => `<span class="mix-chip${need && !n ? ' none' : ''}">${esc(label)} <b>${n}</b></span>`;
+    $('ownMix').hidden = !real.length;
+    $('ownMix').innerHTML = !real.length ? '' : `<p class="body-md"><b>${live.length} of ${TARGET} live</b> across ${new Set(live.map(j => j.company.toLowerCase())).size} employers. ${week} added in the last 7 days.${live.length < 15 ? ' About 15 is enough to start sharing the board.' : ''}</p>
+        <p class="mix-chips">${ROLE_TYPES.filter(r => r !== 'Other').map(r => chip(r, live.filter(j => j.role_type === r).length, true)).join('')}</p>
+        <p class="mix-chips">${chip('Remote or hybrid', live.filter(j => j.remote === 'Remote' || j.remote === 'Hybrid').length, true)}${chip('No clearance needed', live.filter(j => !j.clearance || /^(none|no\b|not required)/i.test(j.clearance)).length, true)}${chip('With a "Why I picked it"', live.filter(j => j.take).length, false)}</p>`;
     const order = jobs.slice().sort((a, b) => ((a.expires || '9') < t) - ((b.expires || '9') < t) || String(b.posted || '').localeCompare(String(a.posted || '')));
     $('ownList').innerHTML = order.map(j => {
         const sponsored = j.sponsored_until && j.sponsored_until >= t, closed = j.expires && j.expires < t;
@@ -72,7 +85,7 @@ function draw() {
     $('ownResetBtn').hidden = !state.dirty;
     $('ownDraftNote').hidden = !(state.dirty && state.saved);
     if (state.dirty && state.saved) $('ownDraftNote').innerHTML = `<b>Picking up where you left off.</b> These are your unpublished changes from ${esc(niceDate(state.saved.slice(0, 10)))}, kept in this browser.`;
-    $('sEmail').value = state.data.contact_email || ''; $('sPay').value = state.data.payment_link || '';
+    $('sByline').value = state.data.byline || ''; $('sEmail').value = state.data.contact_email || ''; $('sPay').value = state.data.payment_link || '';
 }
 
 // ---- the editor
@@ -84,6 +97,8 @@ function openEditor(j, note) {
     Object.entries(FIELDS).forEach(([id, key]) => { $(id).value = v[key] || ''; });
     if (v.role_type && ![...$('fRole').options].some(o => o.value === v.role_type)) $('fRole').value = 'Other';
     $('fSummary').value = (v.summary || []).join('\n');
+    $('fReqs').value = (v.requirements || []).join('\n');
+    $('fNoRead').checked = v.link_reads === false;
     idTouched = !!state.editing; $('fId').readOnly = !!state.editing;
     $('fIdHint').textContent = state.editing ? 'Fixed once a listing exists, so links to it keep working.' : 'dibjobs.com/jobs/' + ($('fId').value || '…') + '/';
     $('ownEditTitle').textContent = state.editing ? 'Edit the listing' : '2. Check the listing';
@@ -98,6 +113,8 @@ function syncId() { if (idTouched) return; $('fId').value = slug($('fTitle').val
 function readEditor() {
     const j = {}; Object.entries(FIELDS).forEach(([id, key]) => { j[key] = $(id).value; });
     j.summary = $('fSummary').value.split('\n').map(x => x.replace(/^[\s\-*•]+/, ''));
+    j.requirements = $('fReqs').value.split('\n').map(x => x.replace(/^[\s\-*•]+/, ''));
+    if ($('fNoRead').checked) j.link_reads = false;
     return clean(j);
 }
 function saveEditor(e) {
@@ -136,7 +153,7 @@ async function draft(e) {
     if (url && state.data.jobs.some(j => j.url === url)) { err.textContent = 'That opening is already in your list. Use Edit on its row to change it.'; err.hidden = false; return; }
     btn.disabled = true;
     try {
-        let text = pasted.length >= 200 ? pasted : '';
+        const fromPaste = pasted.length >= 200; let text = fromPaste ? pasted : '';
         if (!text) { btn.textContent = 'Reading the posting…'; text = (await post({ request_type: 'read_posting', url })).text || ''; }
         btn.textContent = 'Drafting the listing…';
         const l = (await post({ request_type: 'draft_listing', job_description: text })).listing;
@@ -146,7 +163,7 @@ async function draft(e) {
         if (l.not_a_fit) notes.push('This does not read like a federal sales, BD, capture or partner role.');
         if (!url) notes.push("Add the link to the employer's application page before you save.");
         notes.push('Drafted by AI from the posting. Check every field against the employer\'s page, and put the summary in your own words.');
-        openEditor({ id: slug(l.title + ' ' + l.company), title: l.title, company: l.company, role_type: l.role_type, market: l.market, location: l.location, remote: l.remote, clearance: l.clearance, pay: l.pay, summary: l.summary, take: '', url, posted: day(0), expires: day(30) }, notes.join(' '));
+        openEditor({ id: slug(l.title + ' ' + l.company), title: l.title, company: l.company, role_type: l.role_type, market: l.market, location: l.location, remote: l.remote, clearance: l.clearance, pay: l.pay, summary: l.summary, requirements: l.requirements || [], link_reads: fromPaste ? false : undefined, take: '', url, posted: day(0), expires: day(30) }, notes.join(' '));
     } catch (x) {
         err.textContent = (x && x.message ? x.message + ' ' : '') + 'Open "Paste the posting\'s text" below and paste it, or fill the listing in by hand.'; err.hidden = false;
         document.querySelector('.owner-paste').open = true;
@@ -204,6 +221,7 @@ $('ownResetBtn').addEventListener('click', async (e) => {
     forget(); try { state.data = await loadLive(); } catch (x) { state.data.jobs = []; }
     state.dirty = false; state.saved = ''; closeEditor(); draw();
 });
+$('sByline').addEventListener('change', () => { state.data.byline = one($('sByline').value, 200); touch(); });
 $('sEmail').addEventListener('change', () => { state.data.contact_email = one($('sEmail').value, 120); touch(); });
 $('sPay').addEventListener('change', () => { state.data.payment_link = safeUrl($('sPay').value.trim()); touch(); });
 $('ownBookmarklet').href = `javascript:(function(){window.open(${JSON.stringify(location.origin + location.pathname)}+'?url='+encodeURIComponent(location.href));})();`;

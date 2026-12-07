@@ -22,7 +22,7 @@ Static site (plain HTML, CSS and JavaScript) plus one AWS Lambda that calls Goog
 
 ## Deploying the site
 
-Upload everything except `lambda.js` and this README to the web root. When `assets/app.js`, `assets/app.css` or `assets/files.js` change, bump the `?v=` number on their references in all five HTML pages (currently `?v=58`). The generated pages take their number from `add/index.html` (when built on `/add/`) or `index.html` (when built from the command line), so change it in `add/index.html` too.
+Upload everything except `lambda.js` and this README to the web root. When `assets/app.js`, `assets/app.css` or `assets/files.js` change, bump the `?v=` number on their references in all five HTML pages (currently `?v=61`). The generated pages take their number from `add/index.html` (when built on `/add/`) or `index.html` (when built from the command line), so change it in `add/index.html` too.
 
 ## Deploying the Lambda
 
@@ -64,7 +64,9 @@ What is kept: the facts (title, company, location, clearance, pay), your summary
 
 Only list openings from the employer's own site, and always link there. Do not copy listings from LinkedIn, Indeed, ClearanceJobs or other boards.
 
-Fields in `jobs.json`: `id` (lower-case, hyphens; it becomes the URL and is fixed once published), `title`, `company`, `role_type`, `market`, `location`, `remote` (Remote, Hybrid, On site), `clearance`, `pay`, `summary` (list), `take`, `url` (the employer's application page; required for a real opening), `posted`, `expires`, `sponsored_until`.
+Fields in `jobs.json`: `id` (lower-case, hyphens; it becomes the URL and is fixed once published), `title`, `company`, `role_type`, `market`, `location`, `remote` (Remote, Hybrid, On site), `clearance`, `pay`, `summary` (list), `take`, `url` (the employer's application page; required for a real opening), `posted`, `expires`, `sponsored_until`, `requirements` (list: what they ask for, in your own words), `link_reads` (`false` when the employer's page can't be read automatically).
+
+When a visitor presses "Tailor my resume" on a listing, the site reads the employer's page. If that fails, or the listing has `link_reads: false`, it tailors from the listing itself (facts, summary and requirements) and tells the visitor they can paste the full description for a closer match. The fuller the "What they ask for" lines, the better that tailoring is.
 
 The six entries marked `"example": true` are made-up placeholders. They are labelled as examples and disappear from the board as soon as one real opening is listed. "Remove the example listings" on `/add/` deletes them.
 
@@ -76,6 +78,12 @@ If you prefer the command line: edit `jobs.json`, run `node tools/build-jobs.mjs
 
 On `/add/`, press "Sponsor 30 days" on the listing, download the update and upload it. The listing is pinned to the top of the board and of every filter it matches, labelled Sponsored, until that date, then returns to normal by itself.
 
+### Curating the board
+
+"Your listings" on `/add/` shows how many openings are live against a target of 25, how many employers, how many were added this week, and the mix by role type, remote and clearance, with gaps marked. A live listing older than 14 days is flagged so you can check the posting is still open.
+
+"Why I picked it" (the `take` field) shows on the board card and the job page. The line above the listings (the `byline` field, under Settings) says who picks the jobs; it shows once a real opening is listed.
+
 Under "Settings" on the same page: the Stripe Payment Link (when set, the employer page shows a pay button) and the address the employer form sends to.
 
 ### The 30-day report
@@ -83,7 +91,9 @@ Under "Settings" on the same page: the Stripe Payment Link (when set, the employ
 The site sends these Google Analytics 4 events, each with `job_id`, `company` and `sponsored`:
 
 - `job_view`: a job page was opened
-- `apply_click`: someone clicked through to the employer's application page
+- `apply_click`: someone clicked through to the employer's application page. Its `placement` is `job_page` or `tailored_resume` (the apply button next to a finished resume), so a report can say how many people tailored a resume and then went to apply
+- `marked_applied`: someone confirmed they applied and saved it to their tracker
+- `posting_apply_click`: the same button on a posting the visitor pasted themselves. Counted only; no link or job is sent
 - `job_open`, `job_tailor_click`: clicks on a listing on the board
 - `job_tailor_start`: tailoring started from a listing
 
@@ -91,4 +101,4 @@ In GA4, register `job_id` once as an event-scoped custom dimension (Admin, Custo
 
 ### Lambda
 
-`draft_listing` (Lambda 3.12.0) powers the `/add/` page. The board and job pages need no Lambda.
+`draft_listing` (Lambda 3.13.0, which adds the "What they ask for" lines) powers the `/add/` page. The board and job pages need no Lambda.

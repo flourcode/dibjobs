@@ -30,7 +30,7 @@
 // site's copy ("Your resume is not stored on our servers").
 
 const env = process.env;
-const VERSION = '3.12.0';
+const VERSION = '3.13.0';
 
 function clampInt(v, def, min, max) {
     const n = Number.parseInt(v, 10);
@@ -1059,13 +1059,14 @@ Report ONLY what the posting states. Leave a field as an empty string when the p
 - "location": city and state as posted, or "Remote (US)"
 - "remote": exactly one of: Remote | Hybrid | On site | "" (empty when not stated)
 - "clearance": as posted (for example "Active Secret", "TS/SCI with polygraph", "None required"), or ""
-- "pay": the range as posted, saying whether it is base or on-target earnings (for example "$240K to $290K OTE"), or ""
+- "pay": the range as posted, written short, saying whether it is base or on-target earnings (for example "$240K to $290K OTE", "$170K to $230K base"), or ""
 - "summary": 3 bullets, each one sentence of 25 words or fewer, in plain words, on what the person would actually do. Say what the number is (individual quota, team quota, partner revenue, no quota) when the posting makes it clear. No adjectives about the company.
+- "requirements": up to 8 short lines, each 20 words or fewer, giving the qualifications the posting lists as plain facts in your own words: years of experience, clearance, size of sales number, customers, products, contract vehicles, degree. Start each with "Required: " or "Preferred: ". Do not copy sentences from the posting.
 - "not_a_fit": true when this is not a sales, business development, capture or partner role selling to the U.S. government
 
 OUTPUT VALID JSON ONLY (no markdown, no backticks):
-{ "title": "string", "company": "string", "role_type": "string", "market": "string", "location": "string", "remote": "string", "clearance": "string", "pay": "string", "summary": ["string"], "not_a_fit": boolean }`;
-    const p = await callGemini({ prompt, json: true, label: 'draft_listing', maxTokens: 900, temperature: 0.1,
+{ "title": "string", "company": "string", "role_type": "string", "market": "string", "location": "string", "remote": "string", "clearance": "string", "pay": "string", "summary": ["string"], "requirements": ["string"], "not_a_fit": boolean }`;
+    const p = await callGemini({ prompt, json: true, label: 'draft_listing', maxTokens: 1300, temperature: 0.1,
         validate: (x) => typeof x.title === 'string' && x.title.trim().length > 2 && Array.isArray(x.summary) });
     const str = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
     return {
@@ -1075,6 +1076,7 @@ OUTPUT VALID JSON ONLY (no markdown, no backticks):
         remote: ['Remote', 'Hybrid', 'On site'].includes(str(p.remote, 12)) ? str(p.remote, 12) : '',
         clearance: str(p.clearance, 60), pay: str(p.pay, 60),
         summary: p.summary.filter(x => typeof x === 'string' && x.trim()).map(x => str(x, 220)).slice(0, 4),
+        requirements: (Array.isArray(p.requirements) ? p.requirements : []).filter(x => typeof x === 'string' && x.trim()).map(x => str(x, 200)).slice(0, 8),
         not_a_fit: p.not_a_fit === true
     };
 };

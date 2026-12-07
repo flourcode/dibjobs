@@ -1167,3 +1167,24 @@ body.desk-result #view-analyze > .page-intro { display: none; }
 .owner-actions .btn.text { min-height: 44px; font-weight: 600; }
 #ownBookmarklet { cursor: grab; vertical-align: baseline; text-decoration: none; }
 @media (max-width: 699px) { .owner-form { grid-template-columns: 1fr; } .owner-card { padding: 16px; } }
+
+/* ---- v59: the step after the resume. One line and, on return, one question. */
+.apply-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--panel); }
+.apply-next p { margin: 0; font-weight: 600; color: var(--ink); }
+.apply-next .btn { min-height: 40px; padding-block: 8px; }
+
+/* ---- v60: long pay lines and long words wrap inside a listing instead of running out of it */
+.listing-main > * { min-width: 0; overflow-wrap: anywhere; }
+.listing-pay { white-space: normal; max-width: 22ch; }
+@media (max-width: 879px) { .listing-pay { max-width: none; } }
+.owner-form .keep-row.wide { grid-column: 1 / -1; }
+
+/* ---- v61: who picks the jobs, why each was picked, and the owner's view of the mix */
+.board-byline { margin: 0 0 12px; font: 600 16px/24px var(--font); color: var(--ink); }
+.listing-take { grid-column: 1 / -1; margin-top: 6px; font: 400 15px/22px var(--font); color: var(--ink); }
+.listing-take b { font-weight: 650; }
+.owner-mix { display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--page); }
+.owner-mix p { margin: 0; }
+.mix-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mix-chip { padding: 4px 10px; border-radius: var(--r-pill); background: var(--control); font: 500 14px/20px var(--font); }
+.mix-chip.none { background: var(--caution); }

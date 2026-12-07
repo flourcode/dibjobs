@@ -26,6 +26,7 @@
                 <span class="listing-company">${esc(j.company)}</span>
                 <span class="listing-facts">${facts.map(esc).join('<span aria-hidden="true"> / </span>')}</span>
                 ${j.pay ? `<span class="listing-pay">${esc(j.pay)}</span>` : ''}
+                ${j.take && !j.example ? `<span class="listing-take"><b>Why I picked it:</b> ${esc(j.take)}</span>` : ''}
             </a>
             <a class="btn listing-tailor" href="?tailor=${encodeURIComponent(j.id)}#tailor" data-tailor="${esc(j.id)}">Tailor my resume</a>
         </li>`;
@@ -56,6 +57,8 @@
             jobs = real.length ? real : all;             // examples step aside as soon as one real opening is listed
             window.DIB_JOBS = all;
             $('boardExample').hidden = real.length > 0 || !all.length;
+            const by = typeof data.byline === 'string' ? data.byline.trim().slice(0, 200) : '';
+            $('boardByline').textContent = by; $('boardByline').hidden = !by || !real.length;
             $('boardEmpty').hidden = all.length > 0;
             $('boardFilterWrap').hidden = !all.length;
             const roles = [...new Set(jobs.map(j => j.role_type).filter(Boolean))].sort();

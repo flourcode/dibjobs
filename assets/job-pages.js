@@ -103,7 +103,7 @@ export function buildSite(data, opts = {}) {
     `;
 
     function jobPage(j) {
-        const url = `${SITE}/jobs/${j.id}/`, apply = safeUrl(j.url), summary = (Array.isArray(j.summary) ? j.summary : []).filter(Boolean);
+        const url = `${SITE}/jobs/${j.id}/`, apply = safeUrl(j.url), summary = (Array.isArray(j.summary) ? j.summary : []).filter(Boolean), reqs = (Array.isArray(j.requirements) ? j.requirements : []).filter(Boolean);
         const title = `${j.title} at ${j.company} | DIB Jobs`;
         const description = [j.role_type, j.market, j.location, j.clearance && 'Clearance: ' + j.clearance].filter(Boolean).join('. ') + '. ' + (summary[0] || '');
         const facts = [['Sells to', j.market], ['Role type', j.role_type], ['Location', [j.location, j.remote].filter(Boolean).join(' / ')], ['Clearance', j.clearance], ['Pay', j.pay || 'Not published in the posting']].filter(f => f[1]);
@@ -128,7 +128,8 @@ export function buildSite(data, opts = {}) {
             </div>
             <p class="body-sm muted">Applying happens on the employer's own site. Tailoring is free, needs no sign-up, and starts with this job already filled in.</p>
             ${summary.length ? `<section><h2 class="h3">What you'd actually do</h2><ul class="job-do">${summary.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="body-sm muted">A plain-words summary of the posting. The employer's page is the authority.</p></section>` : ''}
-            ${j.take ? `<section class="job-take"><h2 class="h3">Our read</h2><p class="body-md">${esc(j.take)}</p></section>` : ''}
+            ${reqs.length ? `<section><h2 class="h3">What they ask for</h2><ul class="job-do">${reqs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+            ${j.take ? `<section class="job-take"><h2 class="h3">Why I picked it</h2><p class="body-md">${esc(j.take)}</p></section>` : ''}
             <p class="body-sm muted">${[isDate(j.posted) && 'Listed ' + niceDate(j.posted), isDate(j.expires) && 'Open on DIB Jobs until ' + niceDate(j.expires)].filter(Boolean).join('. ')}${isDate(j.posted) || isDate(j.expires) ? '.' : ''}</p>
         </article>
     ` + foot('../../', `\n<script src="../../assets/job.js?v=${VERSION}"></script>`);
@@ -257,8 +258,10 @@ export function buildSite(data, opts = {}) {
                     <label class="field"><span class="field-label">Clearance</span><input type="text" id="fClearance" maxlength="60"></label>
                     <label class="field"><span class="field-label">Pay, only as the employer published it</span><input type="text" id="fPay" maxlength="60" placeholder="e.g. $240K to $290K OTE"></label>
                     <label class="field wide"><span class="field-label">What you'd actually do, one point per line, in your own words</span><textarea id="fSummary" rows="4"></textarea></label>
-                    <label class="field wide"><span class="field-label">Your read <span class="optional">optional</span></span><textarea id="fTake" rows="2" maxlength="400" placeholder="e.g. A true direct-quota seat, despite the title."></textarea></label>
+                    <label class="field wide"><span class="field-label">What they ask for, one per line, in your own words <span class="optional">optional</span></span><textarea id="fReqs" rows="5" placeholder="Required: 8+ years selling to the DoD"></textarea><span class="body-sm muted">Shown on the job page, and used to tailor a resume when the employer's page can't be read.</span></label>
+                    <label class="field wide"><span class="field-label">Why I picked it, in one sentence <span class="optional">optional</span></span><textarea id="fTake" rows="2" maxlength="400" placeholder="e.g. A true direct-quota seat, despite the title."></textarea><span class="body-sm muted">Shown on the board and on the job page.</span></label>
                     <label class="field wide"><span class="field-label">Application link on the employer's site</span><input type="url" id="fUrl" maxlength="500" placeholder="https://"></label>
+                    <label class="keep-row wide"><input type="checkbox" class="checkbox" id="fNoRead"><span>The employer's page can't be read automatically. Tailor resumes from this listing instead of the link.</span></label>
                     <label class="field"><span class="field-label">Listed on</span><input type="date" id="fPosted"></label>
                     <label class="field"><span class="field-label">Open on DIB Jobs until</span><input type="date" id="fExpires"></label>
                     <label class="field"><span class="field-label">Sponsored until <span class="optional">paid listings only</span></span><input type="date" id="fSponsored"></label>
@@ -271,6 +274,7 @@ export function buildSite(data, opts = {}) {
             <section class="owner-card" aria-labelledby="ownListTitle">
                 <div class="row between"><h2 class="h3" id="ownListTitle">Your listings</h2><button class="btn text" type="button" id="ownDropExamples" hidden>Remove the example listings</button></div>
                 <p class="body-md muted" id="ownListNote"></p>
+                <div class="owner-mix" id="ownMix" hidden></div>
                 <ol class="owner-list" id="ownList"></ol>
             </section>
 
@@ -281,6 +285,7 @@ export function buildSite(data, opts = {}) {
                 <p class="body-sm muted">Unzip into the site folder, let it replace the files it holds, and upload the folder. The zip carries jobs.json, a page for every listing, the employer page and the sitemap. Nothing leaves this browser until you upload it.</p>
                 <details class="owner-paste"><summary>Settings</summary>
                     <div class="owner-form" style="margin-top:12px">
+                        <label class="field wide"><span class="field-label">Line above the listings <span class="optional">optional</span></span><input type="text" id="sByline" maxlength="200" placeholder="Handpicked by ..."><span class="body-sm muted">Who picks these jobs and why to trust the picks. Shown on the home page once a real opening is listed.</span></label>
                         <label class="field"><span class="field-label">Email the employer form sends to</span><input type="email" id="sEmail" maxlength="120"></label>
                         <label class="field"><span class="field-label">Stripe payment link <span class="optional">optional</span></span><input type="url" id="sPay" maxlength="300" placeholder="https://buy.stripe.com/..."></label>
                     </div></details>

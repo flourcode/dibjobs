@@ -730,6 +730,7 @@
         const title = mode === 'read' && state.linkTitle ? `<strong>${escapeHtml(state.linkTitle)}</strong>. ` : '';
         $('jobLinkMsg').innerHTML = mode === 'reading' ? 'Reading the posting from this link…'
             : mode === 'read' ? `Read from the link: ${title}Check that this is the right posting, then run the check.`
+            : mode === 'listing' ? 'This is our summary of the role, because the employer\u2019s page can\u2019t be read automatically. For a closer match, open the posting and paste its full description here:'
             : 'Link kept for your tracker:';
         $('jobLinkAnchor').textContent = state.postingUrl;
         $('jobLinkAnchor').href = state.postingUrl;
@@ -763,6 +764,15 @@
         if (read !== state.readSeq) return;                       // a newer link, or a new job, took over
         state.readingLink = ''; box.readOnly = false;
         btn.disabled = false; $('btnText').textContent = idleLabel();
+        if ((!result || !result.text) && opts.fallback) {
+            // An opening from the board whose page would not read: use the listing itself rather than send the visitor away.
+            box.value = opts.fallback; box.scrollTop = 0;
+            state.linkHelp = 'listing'; state.linkedText = opts.fallback; state.linkTitle = '';
+            updateCounts(); renderLinkHelp(); track('posting_link_fallback');
+            const ready = $('resumeText').value.trim().length >= 100;
+            if (!ready) setResumeMode(true);
+            return;
+        }
         if (!result || !result.text) { linkToPaste(url, failure || LINK_MSG); if (opts.trackedId != null) state.trackedId = opts.trackedId; return; }
         box.value = result.text; box.scrollTop = 0;
         state.linkHelp = 'read'; state.linkedText = result.text; state.linkTitle = tidy(result.title || '', 140);
@@ -1931,6 +1941,7 @@
             $('tailorStats').innerHTML = stats.map(([cls, label]) => `<li class="${cls}">${escapeHtml(label)}</li>`).join('');
             document.querySelectorAll('.dl-label').forEach(el => { el.textContent = state.tailorVersion === 'updated' && !state.isExample ? 'Download updated Word (.docx)' : 'Download Word (.docx)'; });
             $('tailorLeadActions').hidden = mode !== 'done';
+            renderApply(mode === 'done');
             $('tailorViewBtn').textContent = all.length + added.length ? `What changed (${all.length + added.length})` : 'What changed';
             $('tailorAskBtn').hidden = mode !== 'done' || !state.askLabel || !!state.isExample || state.tailorVersion === 'updated';
             $('tailorAskBtn').textContent = state.askLabel || '';
@@ -2108,7 +2119,75 @@
         const name = [safe(tailored.name) || 'Resume', safe(knownCompany(a.company)), safe(a.job_title)].filter(Boolean).join(' - ') + (updated ? ' (updated)' : '');
         downloadBlob(buildDocx(tailored), name + '.docx');
         track('tailored_resume_downloaded', { from: job ? 'tracker' : 'result', updated });
+        if (!job) gotResume('download');
     }
+
+    // ---- Applying. The resume is the deliverable; sending it is the point. When the posting's link is known,
+    // the step after Download is one click away, and the tracker can record it. Nothing here opens by itself.
+    function applyTarget() {
+        if (!state.tailored || state.isExample || !isUrl(state.postingUrl)) return null;
+        const url = state.postingUrl.trim();
+        const listing = (window.DIB_JOBS || []).find(j => j.url === url) || null;
+        return { url, listing, where: listing && listing.company ? listing.company + '\u2019s site' : 'the posting' };
+    }
+    function applyStep() {
+        if (!state.apply || state.apply.run !== state.runId) state.apply = { run: state.runId, stage: '', got: '' };
+        return state.apply;
+    }
+    function renderApply(show) {
+        const t = show ? applyTarget() : null, btn = $('applyBtn'), box = $('applyNext');
+        const dl = $('tailorLeadActions').querySelector('[data-action="download-docx"]');
+        btn.hidden = !t;
+        if (!t) { box.hidden = true; dl.classList.add('primary'); btn.classList.remove('primary'); return; }
+        const s = applyStep(), job = state.trackedId != null ? findJob(state.trackedId) : null;
+        const applied = s.stage === 'applied' || !!(job && job.status === 'applied');
+        // A weak fit keeps the link but never pushes it: the advice in the score card leads there.
+        const strong = state.primaryAction === 'apply' || state.primaryAction === 'fix_first';
+        const lead = strong && !applied && s.stage !== '';
+        btn.href = t.url;
+        $('applyBtnText').textContent = t.listing ? 'Apply on ' + t.where : 'Go to the posting to apply';
+        btn.classList.toggle('primary', lead); dl.classList.toggle('primary', !lead);
+        const got = s.got === 'copy' ? 'Copied.' : 'Saved to your downloads.';
+        let text = '';
+        if (applied) text = 'Marked as applied in your tracker, with this resume.';
+        else if (s.stage === 'asked') text = 'Did you apply?';
+        else if (s.stage === 'got' && strong) text = `${got} Next: apply on ${t.where}.`;
+        $('applyNextText').textContent = text;
+        $('applyAsk').hidden = applied || s.stage !== 'asked';
+        $('applyTrackerBtn').hidden = !applied;
+        box.hidden = !text;
+    }
+    function gotResume(how) {
+        if (!applyTarget()) return;
+        const s = applyStep();
+        if (s.stage === '' || s.stage === 'got') { s.stage = 'got'; s.got = how; }
+        renderApply(true);
+    }
+    function applyClicked() {
+        const t = applyTarget(); if (!t) return;
+        const s = applyStep();
+        if (s.stage !== 'applied') s.stage = 'clicked';
+        // The link itself is never sent: a listing is named by its id, anything else is only counted.
+        if (t.listing) track('apply_click', { placement: 'tailored_resume', job_id: t.listing.id, company: t.listing.company, sponsored: !!(t.listing.sponsored_until && t.listing.sponsored_until >= new Date().toISOString().slice(0, 10)) });
+        else track('posting_apply_click');
+    }
+    // Back from the employer's site: ask once, in place, whether to record it.
+    function backFromApplying() {
+        if (document.hidden || !state.apply || state.apply.run !== state.runId || state.apply.stage !== 'clicked') return;
+        state.apply.stage = 'asked'; renderApply(!$('tailorLeadActions').hidden);
+    }
+    function markApplied() {
+        if (!applyTarget()) return;
+        if (!saveToTracker({ silent: true })) return;
+        const job = findJob(state.trackedId);
+        if (!job) return;
+        const was = job.status; job.status = 'applied';
+        if (!persistTracker()) { job.status = was; return snackbar(STORAGE_FULL, 7000); }
+        applyStep().stage = 'applied';
+        renderTracker(); renderApply(true);
+        track('marked_applied');
+    }
+    function applyLater() { applyStep().stage = 'later'; renderApply(true); }
 
     // The score and the requirement rows were worked out on the original resume. After answers have been added,
     // this scores the updated resume against the same posting and shows that instead. The resume itself is untouched.
@@ -2879,11 +2958,13 @@
     // "Tailor my resume for this role" on a listing or a job page arrives as ?tailor=<id>. The posting is read from
     // the employer's own page when the visitor asks; the site keeps no copy of its text. With no link (an example),
     // the listing's facts are written out as a posting.
-    function postingFromListing(j) {
-        const u = String(j.url || '').trim();
-        if (isUrl(u)) return u;
+    // A listing in the visitor's own terms: the facts, the summary and the requirements as the site owner wrote them.
+    // It stands in for the posting when the employer's page will not read. The posting's own text is never stored.
+    function listingText(j) {
+        const reqs = (Array.isArray(j.requirements) ? j.requirements : []).filter(Boolean);
         const lines = [`${j.title} at ${j.company}`, j.role_type && `Role type: ${j.role_type}`, j.market && `Sells to: ${j.market}`, j.location && `Location: ${j.location}${j.remote ? ' (' + j.remote + ')' : ''}`,
-            j.clearance && `Clearance: ${j.clearance}`, j.pay && `Pay: ${j.pay}`, '', 'What you would do:'].concat((Array.isArray(j.summary) ? j.summary : []).map(x => '- ' + x));
+            j.clearance && `Clearance: ${j.clearance}`, j.pay && `Pay: ${j.pay}`, '', 'What you would do:'].concat((Array.isArray(j.summary) ? j.summary : []).map(x => '- ' + x))
+            .concat(reqs.length ? ['', 'What they ask for:'].concat(reqs.map(x => '- ' + x)) : []);
         return lines.filter(x => x !== undefined && x !== false && x !== null).join('\n');
     }
     function tailorFromBoard() {
@@ -2894,7 +2975,10 @@
             const j = (window.DIB_JOBS || []).find(x => x.id === id);
             try { history.replaceState(null, '', location.pathname + '#tailor'); } catch (e) { /* ignore */ }
             if (!j) { showView('analyze'); snackbar('That opening is no longer listed. Paste its link or description to tailor your resume.', 7000); return; }
-            prepareJob(postingFromListing(j), { url: j.url });
+            const u = isUrl(j.url) ? String(j.url).trim() : '', text = listingText(j);
+            // A page known not to read is not tried: the visitor goes straight to the listing, with the link kept for applying.
+            if (!u || j.link_reads === false) { prepareJob(text, { url: u }); if (u) { state.linkHelp = 'listing'; renderLinkHelp(); } }
+            else prepareJob(u, { url: u, fallback: text });
             track('job_tailor_start', { job_id: j.id, company: j.company });
         };
         if (window.DIB_JOBS) go(); else document.addEventListener('dibjobs:loaded', go, { once: true });
@@ -2914,7 +2998,7 @@
         setResultState('empty');
         showInlineError(''); updateCounts(); renderLinkHelp();
         showView('analyze');
-        if (linkOnly) { readLink(text, { trackedId: state.trackedId }); return; }
+        if (linkOnly) { readLink(text, { trackedId: state.trackedId, fallback: opts.fallback }); return; }
         const ready = $('resumeText').value.trim().length >= 100;
         if (!ready) setResumeMode(true);
         (ready ? $('analyzeBtn') : $('resumeDrop')).focus();
@@ -3485,7 +3569,10 @@ Harborlight Software is a fictional company used for this example.`;
         'view-tailored': () => viewTailored(),
         'go-email': () => goToEmail(),
         'download-docx': () => downloadTailoredDocx(),
-        'copy-tailored': () => state.tailored && copyText(tailoredToText(state.tailored), 'Resume text copied.'),
+        'copy-tailored': () => { if (!state.tailored) return; copyText(tailoredToText(state.tailored), 'Resume text copied.'); gotResume('copy'); },
+        'apply-yes': () => markApplied(),
+        'apply-later': () => applyLater(),
+        'apply-tracker': () => showView('tracker'),
         'use-tailored': () => useTailoredAsResume(),
         'copy-missing-keywords': () => { const k = ((state.analysis || {}).keywords || []).filter(x => x && !x.in_resume).map(x => x.term); k.length ? copyText(k.join(', '), 'Missing keywords copied.') : snackbar('Nothing missing: every keyword is in your resume.'); },
         'linkedin': (b) => writeLinkedInNotes(b),
@@ -3526,6 +3613,9 @@ Harborlight Software is a fictional company used for this example.`;
         setResultState('empty');
         if (HASH_VIEW[location.hash] && HASH_VIEW[location.hash] !== 'explore') showView(HASH_VIEW[location.hash]);
         tailorFromBoard();
+        $('applyBtn').addEventListener('click', applyClicked);
+        document.addEventListener('visibilitychange', backFromApplying);
+        window.addEventListener('focus', backFromApplying);
         window.addEventListener('hashchange', () => { const v = HASH_VIEW[location.hash] || (location.hash === '' ? 'explore' : ''); if (v && v !== currentView()) showView(v); });
 
         document.addEventListener('click', (e) => {

@@ -32,7 +32,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/app.css?v=58">
+    <link rel="stylesheet" href="assets/app.css?v=61">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N10ZLNFZHE"></script>
     <script>
@@ -226,9 +226,18 @@
                         </div>
                         <div class="row" id="tailorLeadActions" hidden>
                             <button class="btn primary" type="button" data-action="download-docx"><svg class="icon"><use href="#i-download"/></svg><span class="dl-label">Download Word (.docx)</span></button>
+                            <a class="btn" id="applyBtn" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-open"/></svg><span id="applyBtnText"></span></a>
                             <button class="btn" type="button" data-action="copy-tailored"><svg class="icon"><use href="#i-copy"/></svg>Copy as text</button>
                             <button class="btn text" type="button" id="tailorViewBtn" data-action="view-tailored">What changed</button>
                             <button class="btn text" type="button" id="tailorAskBtn" data-action="gap-jump" hidden></button>
+                        </div>
+                        <div class="apply-next" id="applyNext" hidden>
+                            <p class="body-sm" id="applyNextText" role="status"></p>
+                            <div class="row" id="applyAsk" hidden>
+                                <button class="btn" type="button" data-action="apply-yes"><svg class="icon"><use href="#i-check"/></svg>Yes, mark it applied</button>
+                                <button class="btn text" type="button" data-action="apply-later">Not yet</button>
+                            </div>
+                            <button class="btn text" type="button" id="applyTrackerBtn" data-action="apply-tracker" hidden>Open tracker</button>
                         </div>
                         <ul class="tailor-stats" id="tailorStats" hidden></ul>
                         <div class="stack-sm" id="tailorPairs"></div>
@@ -745,6 +754,7 @@
                 <label class="field sm"><span class="field-label">Clearance</span><select id="boardClearance"><option value="">Any</option></select></label>
             </form>
             </details>
+            <p class="board-byline" id="boardByline" hidden></p>
             <div class="board-bar"><p class="title-sm" id="boardCount" aria-live="polite">Loading openings…</p><button class="btn text" type="button" id="boardClear" hidden>Clear filters</button></div>
             <p class="board-note" id="boardExample" hidden><b>These are example listings</b> from made-up employers, shown so you can see how the board works. Live openings replace them.</p>
             <ol class="listings" id="jobList"></ol>
@@ -894,8 +904,8 @@
     <button class="icon-btn" data-action="dismiss-snackbar" aria-label="Dismiss"><svg class="icon"><use href="#i-close"/></svg></button>
 </div>
 
-<script src="assets/files.js?v=58"></script>
-<script src="assets/board.js?v=58" defer></script>
-<script src="assets/app.js?v=58"></script>
+<script src="assets/files.js?v=61"></script>
+<script src="assets/board.js?v=61" defer></script>
+<script src="assets/app.js?v=61"></script>
 </body>
 </html>
